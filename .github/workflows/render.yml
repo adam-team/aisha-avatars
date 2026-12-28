@@ -1,0 +1,23 @@
+name: render
+on: {workflow_dispatch: {inputs: {ids: {required: true}, frames: {default: '0'}, release: {type: boolean, default: false}}}}
+permissions: {contents: write}
+env: {DISK_KEY: '${{ secrets.DISK_KEY }}', GH_TOKEN: '${{ github.token }}'}
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy: {fail-fast: false, matrix: {id: '${{ fromJSON(inputs.ids) }}'}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash setup.sh
+      - run: curl -sSfL --retry 5 https://github.com/Rikorose/DeepFilterNet/releases/download/v0.5.6/deep-filter-0.5.6-x86_64-unknown-linux-musl -o df && chmod +x df
+      - run: python3 render.py ${{ matrix.id }} ${{ inputs.frames }}
+      - run: python3 check.py ${{ matrix.id }} | tee o/${{ matrix.id }}_check.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: 'video_${{ matrix.id }}', path: o/*.mp4, retention-days: 7, compression-level: 0}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'checks_${{ matrix.id }}', path: "o/*\n!o/*.mp4", retention-days: 7}
+      - if: inputs.release
+        run: |
+          gh release create avatars --title "Аватары" --notes "Готовые видео" 2>/dev/null || true
+          for k in 1 2 3; do gh release upload avatars o/${{ matrix.id }}.mp4 --clobber && break; sleep 20; done

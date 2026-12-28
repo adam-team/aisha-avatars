@@ -15,17 +15,19 @@ def landmarks(det,rgb,ms=None):
     if not r.face_landmarks: return None
     h,w=rgb.shape[:2]; return np.array([[p.x*w,p.y*h] for p in r.face_landmarks[0]],np.float32)
 def G(x,s): return cv2.GaussianBlur(x,(0,0),s)
-def retouch(rgb,pts,shine=.62,lines=.55):
+def retouch(rgb,pts,shine=.62,lines=.55,k=None,tone=None):
+    """k (face scale) and tone (skin median) come smoothed from the caller so nothing flickers"""
     x0,y0=np.maximum(pts.min(0)-70,0).astype(int); x1,y1=(pts.max(0)+70).astype(int); x1=min(x1,rgb.shape[1]); y1=min(y1,rgb.shape[0])
-    roi=rgb[y0:y1,x0:x1]; p=pts-[x0,y0]; k=(pts[:,0].max()-pts[:,0].min())/480
+    roi=rgb[y0:y1,x0:x1]; p=pts-[x0,y0]; k=k or (pts[:,0].max()-pts[:,0].min())/480; pad=0
     lab=cv2.cvtColor(roi.astype(np.float32)/255,cv2.COLOR_RGB2LAB); L=lab[...,0]
     m=np.zeros(L.shape,np.float32); cv2.fillPoly(m,[p[OVAL].round().astype(np.int32)],1.)
     for ids,g in zip(KEEP,GROW):
         z=np.zeros(L.shape,np.uint8); cv2.fillPoly(z,[cv2.convexHull(p[ids].round().astype(np.int32))],1)
-        r=int(g*k)*2+1; m[cv2.dilate(z,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(r,r)))>0]=0
+        r=int(round(g*k))*2+1; m[cv2.dilate(z,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(r,r)))>0]=0
     core=m>.5; med=np.median(lab[core],0)
+    if tone is not None: tone[:]=[med] if not tone else [tone[0]*.9+med*.1]; med=tone[0]
     d=np.sqrt(((lab[...,1]-med[1])/15)**2+((lab[...,2]-med[2])/17)**2+(np.minimum(L-med[0],0)/34)**2)
-    m*=np.clip(1.9-d,0,1); m=G(m,7*k)*(cv2.erode(core.astype(np.uint8),np.ones((3,3)))>0 if False else 1)
+    m*=np.clip(1.9-d,0,1); m=G(m,7*k)
     w=m+1e-4; mb=lambda x,s: G(x*w,s)/G(w,s)
     # wrinkles: the band between pores and face shape, dark creases more than bright ridges
     band=mb(L,2.4*k)-mb(L,17*k); L1=L-m*lines*np.where(band<0,band,band*.75)
