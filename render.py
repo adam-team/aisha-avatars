@@ -55,6 +55,8 @@ for j,img in enumerate(source(F0,N)):
         t=[]; FR.retouch(img,p.astype(np.float32),k=k,tone=t) if (tone is None or j%25==0) else None
         if t: tone=t[0] if tone is None else tone*.9+t[0]*.1
     r={"j":j}
+    if "box" in d:
+        X0,Y0,X1,Y1=map(int,d["box"]); fw,fh=X1-X0,Y1-Y0; q=img[Y0+fh*45//100:Y0+fh*65//100,max(X0+fw//5,0):X0+4*fw//5]; r["raw"]=round(float(q.mean()),3) if q.size else None
     for q in ("yaw","pitch","ex","ey","blink","smile","jaw","lip","sh"):
         if q in d: r[q]=round(d[q],4)
     if "box" in d: r["box"]=[round(float(v)) for v in d["box"]]
