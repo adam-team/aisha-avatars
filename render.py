@@ -55,8 +55,8 @@ for j,img in enumerate(source(F0,N)):
         t=[]; FR.retouch(img,p.astype(np.float32),k=k,tone=t) if (tone is None or j%25==0) else None
         if t: tone=t[0] if tone is None else tone*.9+t[0]*.1
     r={"j":j}
-    for q in ("yaw","pitch","ex","ey","blink","smile","jaw","sh"):
-        if q in d: r[q]=round(d[q],3)
+    for q in ("yaw","pitch","ex","ey","blink","smile","jaw","lip","sh"):
+        if q in d: r[q]=round(d[q],4)
     if "box" in d: r["box"]=[round(float(v)) for v in d["box"]]
     r["hands"]=[[round(v) for v in h] for h in d["hands"]]; r["wr"]=[[round(v[0]),round(v[1]),round(v[2],2)] for v in d.get("wr",[])]; log.append(r)
     Q.append(pool.submit(finish,img,p,k,tone))

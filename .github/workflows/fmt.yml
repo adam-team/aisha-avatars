@@ -1,0 +1,22 @@
+name: fmt
+on: workflow_dispatch
+permissions: {contents: read}
+env: {DISK_KEY: '${{ secrets.DISK_KEY }}'}
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; ffmpeg -version | head -1
+      - run: |
+          python3 -c "from lib import *;print(href(CAM['C0018']))" > u; ffmpeg -v error -ss 447 -i "$(cat u)" -frames:v 1 -vf crop=608:1080:758:0,scale=1080:1920 raw.png; rm u
+          B="split[a][b];[b]scale=270:-2,gblur=sigma=9,scale=1080:1920:flags=bilinear[g];[a][g]blend=all_mode=screen:all_opacity=0.08"
+          for f in gbrp gbrp10le gbrp12le gbrp14le gbrp16le; do
+            ffmpeg -v error -y -i raw.png -filter_complex "[0:v]format=rgb48le,format=$f,lut3d=looks/red2.cube,format=rgb24" l_$f.png
+            ffmpeg -v error -y -i raw.png -filter_complex "[0:v]format=rgb48le,format=$f,lut3d=looks/red2.cube,$B,format=rgb24" b_$f.png
+            ffmpeg -v error -y -i raw.png -filter_complex "[0:v]format=rgb48le,format=$f,lut3d=looks/red2.cube,$B,vignette=PI/6.5,format=rgb24" v_$f.png
+          done
+          for s in l b v; do for f in gbrp10le gbrp12le gbrp14le gbrp16le; do echo "$s $f $(ffmpeg -hide_banner -i ${s}_$f.png -i ${s}_gbrp.png -lavfi psnr -f null - 2>&1 | grep -o 'average:[^ ]*')"; done; done
+          mkdir o; ffmpeg -v error -i raw.png -i v_gbrp.png -i v_gbrp10le.png -i v_gbrp12le.png -filter_complex hstack=4,scale=2160:-2 o/v.jpg
+      - uses: actions/upload-artifact@v4
+        with: {name: fmt, path: o, retention-days: 3}

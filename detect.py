@@ -14,7 +14,7 @@ class Detect:
         if r.face_landmarks:
             p=np.array([[q.x*H+x0,q.y*H] for q in r.face_landmarks[0]]); d["pts"]=p; d["box"]=[*p.min(0),*p.max(0)]; s.cx+=.05*(p[:,0].mean()-s.cx)
             M=np.array(r.facial_transformation_matrixes[0])[:3,:3]; d["yaw"]=float(np.degrees(np.arctan2(M[0,2],M[2,2]))); d["pitch"]=float(np.degrees(-np.arcsin(np.clip(M[1,2]/np.linalg.norm(M[:,2]),-1,1))))
-            b={q.category_name:q.score for q in r.face_blendshapes[0]}
+            d["lip"]=float(np.linalg.norm(p[13]-p[14])/np.linalg.norm(p[10]-p[152])); b={q.category_name:q.score for q in r.face_blendshapes[0]}
             d["ex"]=(b["eyeLookOutLeft"]+b["eyeLookInRight"]-b["eyeLookInLeft"]-b["eyeLookOutRight"])/2; d["ey"]=(b["eyeLookUpLeft"]+b["eyeLookUpRight"]-b["eyeLookDownLeft"]-b["eyeLookDownRight"])/2
             d["blink"]=(b["eyeBlinkLeft"]+b["eyeBlinkRight"])/2; d["smile"]=(b["mouthSmileLeft"]+b["mouthSmileRight"])/2; d["jaw"]=b["jawOpen"]; d["brow"]=b["browInnerUp"]
         r=s.h.detect_for_video(im,ms); d["hands"]=[[min(q.x for q in l)*H+x0,min(q.y for q in l)*H,max(q.x for q in l)*H+x0,max(q.y for q in l)*H] for l in r.hand_landmarks]
