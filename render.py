@@ -41,7 +41,7 @@ def finish(img,p,k,tone):
     a=cv2.warpAffine(img.astype(np.float32)/255,M,(OW,OH),flags=cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REPLICATE)
     a=a*1.3-cv2.GaussianBlur(a,(0,0),2.0)*.3; return (np.clip(a,0,1)*65535+.5).astype(np.uint16).tobytes()
 vt=ThreadPoolExecutor(1).submit(voice)
-vf=f"[0:v]format=gbrp16le,lut3d=looks/{cfg['look']}.cube,split[a][b];[b]scale=270:-2,gblur=sigma=9,scale={OW}:{OH}:flags=bilinear[g];[a][g]blend=all_mode=screen:all_opacity={cfg['glow']},vignette=PI/6.5,scale=out_color_matrix=bt709:out_range=tv:sws_dither=ed,format=yuv420p[v]"
+vf=f"[0:v]format=gbrp12le,lut3d=looks/{cfg['look']}.cube,split[a][b];[b]scale=270:-2,gblur=sigma=9,scale={OW}:{OH}:flags=bilinear[g];[a][g]blend=all_mode=screen:all_opacity={cfg['glow']},vignette=PI/6.5,scale=out_color_matrix=bt709:out_range=tv:sws_dither=ed,format=yuv420p[v]"
 enc=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb48le","-s",f"{OW}x{OH}","-r","25","-i","-","-filter_complex",vf,"-map","[v]","-c:v","libx264","-preset","medium","-crf","13","-maxrate","45M","-bufsize","60M","-profile:v","high","-g","50","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","v.mp4"],stdin=subprocess.PIPE)
 pool=ThreadPoolExecutor(4); D=Detect(cfg["cx"]); Q=[]; log=[]; last=None; miss=0; k=tone=None; t0=time.time(); prev=None; cutmax=[]
 for j,img in enumerate(source(F0,N)):
