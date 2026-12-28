@@ -1,0 +1,16 @@
+name: scan
+on: {workflow_dispatch: {inputs: {parts: {required: true}}}}
+permissions: {contents: read}
+env: {DISK_KEY: '${{ secrets.DISK_KEY }}'}
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: {fail-fast: false, max-parallel: 10, matrix: {p: '${{ fromJSON(inputs.parts) }}'}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash setup.sh
+      - run: python3 scan.py ${{ matrix.p }}
+      - run: echo "N=$(echo '${{ matrix.p }}' | tr ':' '_')" >> $GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with: {name: 'scan_${{ env.N }}', path: o, retention-days: 7}
