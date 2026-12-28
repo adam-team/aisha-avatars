@@ -1,0 +1,12 @@
+name: publish
+on: {workflow_dispatch: {inputs: {run: {required: true}, id: {required: true}}}}
+permissions: {contents: write, actions: read}
+env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', RUN: '${{ inputs.run }}', ID: '${{ inputs.id }}'}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          gh run download "$RUN" -n "video_$ID" -D o
+          sha256sum "o/$ID.mp4"
+          gh release upload avatars "o/$ID.mp4" --clobber
