@@ -1,7 +1,7 @@
 [
 {"id":"1_krasnaya_pryamo","cam":"C0018","mic":"1255","offset":4.419,"start":4.2,"end":124.3,"cx":1066,"look":"red2","glow":0.08,"shine":0.70,"lines":0.62},
 {"id":"2_krasnaya_v_storonu","cam":"C0001","mic":"1256","offset":110.313,"start":1934.4,"end":2054.6,"cx":967,"look":"red1","glow":0.08,"shine":0.70,"lines":0.62},
-{"id":"3_belaya_pryamo","cam":"C0020","mic":"1257","offset":-13.843,"start":2388.16,"end":2508.16,"cx":945,"look":"white2","glow":0.05,"shine":0.58,"lines":0.52},
+{"id":"3_belaya_pryamo","cam":"C0020","mic":"1257","offset":-13.843,"start":2388.48,"end":2508.48,"cx":938,"look":"white2","glow":0.05,"shine":0.58,"lines":0.52},
 {"id":"4_belaya_v_storonu","cam":"C0002","mic":"1257","offset":-3.435,"start":1494.4,"end":1614.56,"cx":885,"look":"white1","glow":0.05,"shine":0.58,"lines":0.52},
 {"id":"5_krasnaya_pryamo_dop","cam":"C0018","mic":"1255","offset":4.419,"start":438.5,"end":559.2,"cx":1027,"look":"red2","glow":0.08,"shine":0.70,"lines":0.62},
 {"id":"6_krasnaya_v_storonu_dop","cam":"C0019","mic":"1256","offset":-5.437,"start":2018.0,"end":2138.12,"cx":935,"look":"red2","glow":0.08,"shine":0.70,"lines":0.62}
